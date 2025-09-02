@@ -15,7 +15,10 @@ namespace API.CRUD.Estudantes
 
             RotasEstudantes.MapGet("", async (AppDbContext context) =>
             {
-                var pesquisaEstudantes = await context.Estudantes.ToListAsync();
+                var pesquisaEstudantes = await context.
+                Estudantes.Where(e => e.Ativo)
+                .Select(e => new EstudantesDTO(e.Id, e.Nome, e.Curso))
+                .ToListAsync();
 
                 if (pesquisaEstudantes.Count == 0)
                     return Results.NotFound("Nenhum usuario encontrado");
@@ -23,13 +26,16 @@ namespace API.CRUD.Estudantes
                 return Results.Ok(pesquisaEstudantes);
             });
 
-            RotasEstudantes.MapGet("{nome}", async (string nome,AppDbContext context) =>
+            RotasEstudantes.MapGet("/{nome}", async (string nome, AppDbContext context) =>
             {
-                nome = nome.Trim();
 
-                var pesquisaEstudantes = await context.Estudantes.FirstOrDefaultAsync(estudante => estudante.Nome.ToLower() == nome.ToLower());
+                var pesquisaEstudantes = await context.Estudantes
+                .Where(e => e.Nome.ToLower() == nome.ToLower())
+                .Select(e => new EstudantesDTO(e.Id, e.Nome, e.Curso))
+                .FirstOrDefaultAsync();
+                
 
-                if (pesquisaEstudantes == null)
+                if (pesquisaEstudantes == null) 
                     return Results.NotFound("Nenhum usuario encontrado");
 
                 return Results.Ok(pesquisaEstudantes);
@@ -42,36 +48,51 @@ namespace API.CRUD.Estudantes
                 var cursoNormalizado = request.Curso.ToLower().Trim();
 
                 var nomeDuplicado = await context.Estudantes.AnyAsync(estudante => estudante.Nome.ToLower() == nomeNormalizado);
-                var cursoDuplicado = await context.Estudantes.AnyAsync(estudante => estudante.Curso.ToLower().Trim() == cursoNormalizado);
 
 
                 if (nomeDuplicado)
                     return Results.Conflict("O nome inserido já existe");
 
-                if (cursoDuplicado)
-                    return Results.Conflict("O curso inserido já existe");
+                var AdicionarEstudate = new Estudante(nomeNormalizado, cursoNormalizado);
 
-                var AdicionarEstudate = new Estudante(request.Nome, request.Curso);
-                
                 await context.Estudantes.AddAsync(AdicionarEstudate);
                 await context.SaveChangesAsync();
 
-                return Results.Created($"/estudantes/{AdicionarEstudate.Nome}", AdicionarEstudate);
+                var estudanteRetorno = new EstudantesDTO(AdicionarEstudate.Id, AdicionarEstudate.Nome, AdicionarEstudate.Curso);
+
+                return Results.Ok(estudanteRetorno);
             });
 
-            RotasEstudantes.MapDelete("{nome}", async (string nome, AppDbContext context) =>
+            RotasEstudantes.MapDelete("/{id}", async (int id, AppDbContext context) =>
             {
-                var deletarAluno = await context.Estudantes.FirstOrDefaultAsync(estudante => estudante.Nome == nome);
+                var deletarAluno = await context.Estudantes.FindAsync(id);
 
                 if (deletarAluno == null)
-                    return Results.NotFound("O nome informado do aluno não foi encontrado!");
-                
-                context.Estudantes.Remove(deletarAluno);
+                    return Results.NotFound("O id informado do aluno não foi encontrado!");
+
+                deletarAluno.DesativarEstudante();
                 await context.SaveChangesAsync();
 
-                return Results.Ok($"O aluno {nome} foi deletado com sucesso!");
+                return Results.Ok($"O aluno {deletarAluno.Nome} foi desativado com sucesso!");
             });
-        }
-        
+
+
+            RotasEstudantes.MapPut("{id:int}", async (int id,UpdateEstudanteRequest request, AppDbContext context) =>
+            {
+                var AtualizarEstudante = await context.Estudantes.SingleOrDefaultAsync(estudante => estudante.Id == id);
+
+                if (AtualizarEstudante == null)
+                    return Results.NotFound(" O aluno a ser atualizado não foi encontrado!");
+                
+                AtualizarEstudante.SetNome(request.Nome);
+                AtualizarEstudante.SetCurso(request.Curso);
+
+                await context.SaveChangesAsync();
+
+                var EstudantesDTO = new EstudantesDTO(AtualizarEstudante.Id, AtualizarEstudante.Nome, AtualizarEstudante.Curso);
+
+                return Results.Ok($"Estudante Atualizado com Sucesso!{EstudantesDTO.Nome}");
+            });
+        }   
     }
-}
+} 

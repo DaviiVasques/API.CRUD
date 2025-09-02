@@ -151,3 +151,4 @@ C:\Users\Suporte\Documents\Projetos\.net\API.CRUD\obj\Debug\net9.0\refint\API.CR
 C:\Users\Suporte\Documents\Projetos\.net\API.CRUD\obj\Debug\net9.0\API.CRUD.pdb
 C:\Users\Suporte\Documents\Projetos\.net\API.CRUD\obj\Debug\net9.0\API.CRUD.genruntimeconfig.cache
 C:\Users\Suporte\Documents\Projetos\.net\API.CRUD\obj\Debug\net9.0\ref\API.CRUD.dll
+C:\Users\Suporte\Documents\Projetos\.net\API.CRUD\obj\Debug\net9.0\API.CRUD.sourcelink.json
