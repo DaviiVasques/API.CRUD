@@ -7,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<AppDbContext>();
+builder.Services.AddAutoMapper(typeof(Program));
+
 
 var app = builder.Build();
 
